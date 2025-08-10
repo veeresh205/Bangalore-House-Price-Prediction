@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangalore House Price Prediction</title>
+
+    <!-- jQuery -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js"></script>
+
+    <script>
+        $(window).on('load', function() {
+            // Load Locations
+            $.get("{{ url_for('get_location_names') }}", function(data) {
+                if (data?.locations) {
+                    $('#uiLocations').empty();
+                    data.locations.forEach(loc => $('#uiLocations').append(new Option(loc)));
+                }
+            });
+
+            // Load Area
+            $.get("{{ url_for('get_area_names') }}", function(data) {
+                if (data?.area) {
+                    $('#uiAreas').empty();
+                    data.area.forEach(ar => $('#uiAreas').append(new Option(ar)));
+                }
+            });
+
+            // Load Availability
+            $.get("{{ url_for('get_availability_names') }}", function(data) {
+                if (data?.availability) {
+                    $('#uiAvailability').empty();
+                    data.availability.forEach(av => $('#uiAvailability').append(new Option(av)));
+                }
+            });
+        });
+    </script>
+
+    <!-- Bootstrap & Icons -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to right, #3a6186, #89253e);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: rgba(0,0,0,0.3);
+            padding: 1rem;
+            backdrop-filter: blur(6px);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: #fff !important;
+        }
+
+        h1 {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 15px;
+            backdrop-filter: blur(6px);
+            color: white;
+            padding: 1.5rem;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        select, input {
+            border-radius: 8px;
+            border: none;
+            padding: 0.6rem;
+            font-size: 1rem;
+        }
+
+        .btn-custom {
+            background: #ffcc00;
+            color: black;
+            font-weight: bold;
+            padding: 0.6rem 1.4rem;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .btn-custom:hover {
+            background: #ffaa00;
+        }
+
+        footer {
+            background: rgba(0,0,0,0.4);
+            padding: 0.8rem;
+            text-align: center;
+            margin-top: auto;
+            backdrop-filter: blur(6px);
+        }
+
+        /* Animation */
+        .fade-in {
+            animation: fadeIn 1s ease forwards;
+        }
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(20px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <span class="navbar-brand">🏠 Bangalore House Price AI</span>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-5 fade-in">
+        <h1 class="text-center">Find Your Dream Home's Value</h1>
+        <p class="text-center mb-5">Enter your details below to get an instant AI-powered price estimate.</p>
+
+        <form method="POST" action="{{ url_for('predict') }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <h5>Location</h5>
+                        <select class="form-control" name="loc" id="uiLocations"></select>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <h5>Area</h5>
+                        <select class="form-control" name="area" id="uiAreas"></select>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <h5>Availability</h5>
+                        <select class="form-control" name="avail" id="uiAvailability"></select>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <h5>Square Footage</h5>
+                        <input type="number" class="form-control" name="sqft" placeholder="e.g. 1200" required>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <h5>BHK</h5>
+                        <input type="number" class="form-control" name="bhk" placeholder="e.g. 2" required>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <h5>Bathrooms</h5>
+                        <input type="number" class="form-control" name="bath" placeholder="e.g. 2" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-custom">💡 Estimate Price</button>
+            </div>
+        </form>
+
+        <h3 class="mt-5 text-center" id="prediction">{{ prediction_text }}</h3>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        © 2025 Veeresh Patil | Powered by AI
+    </footer>
+</body>
+</html>
